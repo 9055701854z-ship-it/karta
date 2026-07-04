@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Честный Оракул — карты состояния</title>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #faf6f0;
+            font-family: 'IBM Plex Sans', sans-serif;
+            color: #3a3a3a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 640px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 40px 30px 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05), 0 6px 12px rgba(0,0,0,0.03);
+            position: relative;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Libre Baskerville', serif;
+            font-weight: 400;
+            color: #2b2b2b;
+        }
+
+        .subtitle {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 300;
+            font-size: 0.95rem;
+            color: #7a7a7a;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .step {
+            display: none;
+            animation: fadeUp 0.5s ease;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .intro-text {
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ede8e0;
+        }
+
+        .intro-text h1 {
+            font-size: 1.8rem;
+            line-height: 1.3;
+            margin-bottom: 8px;
+            color: #2b2b2b;
+        }
+
+        .intro-text .highlight {
+            color: #b8956e;
+        }
+
+        .intro-text p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #555;
+            margin-top: 12px;
+        }
+
+        .intro-text .master-sign {
+            margin-top: 16px;
+            font-weight: 400;
+            color: #b8956e;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        .sphere-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 28px 0 8px;
+        }
+
+        .sphere-btn {
+            background: #f8f4ee;
+            border: 1px solid #e5ddd4;
+            border-radius: 20px;
+            padding: 20px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #3a3a3a;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sphere-btn:hover {
+            background: #f0e9e1;
+            border-color: #c9b8a8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+        }
+
+        .sphere-btn .icon {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .sphere-btn .label {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .deck-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0 10px;
+        }
+
+        .deck-card {
+            width: 220px;
+            height: 320px;
+            perspective: 1000px;
+            cursor: pointer;
+            margin: 20px auto;
+        }
+
+        .deck-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            border-radius: 24px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+
+        .deck-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .deck-front, .deck-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 20px;
+            box-sizing: border-box;
+        }
+
+        .deck-front {
+            background: linear-gradient(145deg, #f4ede6, #e8dfd6);
+            border: 1px solid #d6cbbc;
+            color: #3a3a3a;
+            text-align: center;
+        }
+
+        .deck-front .logo {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 2px;
+            color: #b8956e;
+            margin-bottom: 8px;
+        }
+
+        .deck-front .divider {
+            width: 50px;
+            height: 2px;
+            background: #b8956e;
+            margin: 12px auto;
+        }
+
+        .deck-front .sub {
+            font-size: 0.8rem;
+            color: #7a7a7a;
+            letter-spacing: 1px;
+        }
+
+        .deck-front .tap-hint {
+            margin-top: 30px;
+            font-size: 0.75rem;
+            color: #a09080;
+            font-weight: 300;
+        }
+
+        .deck-back {
+            background: #ffffff;
+            border: 1px solid #e5ddd4;
+            transform: rotateY(180deg);
+            overflow-y: auto;
+            align-items: flex-start;
+            justify-content: flex-start;
+            text-align: left;
+            padding: 20px 18px;
+        }
+
+        .deck-back .card-title {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2b2b2b;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .deck-back .card-diagnosis {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #555;
+            margin: 6px 0 10px;
+            font-weight: 400;
+        }
+
+        .deck-back .card-question {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #b8956e;
+            margin: 8px 0 6px;
+            line-height: 1.4;
+        }
+
+        .deck-back .card-ritual {
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #4a4a4a;
+            background: #f8f4ee;
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin: 8px 0 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .deck-back .card-ritual strong {
+            font-weight: 600;
+            color: #2b2b2b;
+        }
+
+        .deck-back .card-footer {
+            margin-top: 10px;
+            font-size: 0.7rem;
+            color: #b8956e;
+            text-align: center;
+            width: 100%;
+            border-top: 1px solid #ede8e0;
+            padding-top: 10px;
+            letter-spacing: 0.3px;
+        }
+
+        .action-area {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #ede8e0;
+            text-align: center;
+        }
+
+        .action-area .screenshot-hint {
+            font-size: 0.9rem;
+            color: #555;
+            background: #f8f4ee;
+            padding: 12px 16px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-bottom: 18px;
+            font-weight: 400;
+            border: 1px dashed #d6cbbc;
+        }
+
+        .action-area .screenshot-hint span {
+            font-weight: 500;
+            color: #2b2b2b;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 500;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .btn-primary {
+            background: #b8956e;
+            color: #ffffff;
+            border-color: #b8956e;
+        }
+
+        .btn-primary:hover {
+            background: #a57d5a;
+            border-color: #a57d5a;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #b8956e;
+            border-color: #b8956e;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f4ee;
+        }
+
+        .btn-restart {
+            background: transparent;
+            color: #7a7a7a;
+            border-color: #d6cbbc;
+            margin-top: 8px;
+        }
+
+        .btn-restart:hover {
+            background: #f0e9e1;
+        }
+
+        /* Блок социальных сетей */
+        .social-block {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ede8e0;
+            text-align: center;
+        }
+
+        .social-block h3 {
+            font-family: 'Libre Baskerville', serif;
+            font-weight: 400;
+            font-size: 1.1rem;
+            color: #2b2b2b;
+            margin-bottom: 12px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #3a3a3a;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            background: #f8f4ee;
+            border: 1px solid #e5ddd4;
+            transition: 0.2s;
+        }
+
+        .social-links a:hover {
+            background: #f0e9e1;
+            border-color: #c9b8a8;
+            transform: translateY(-2px);
+        }
+
+        .social-links a .social-icon {
+            font-size: 1.3rem;
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 24px 18px; }
+            .intro-text h1 { font-size: 1.5rem; }
+            .sphere-grid { gap: 12px; }
+            .sphere-btn { padding: 16px 10px; }
+            .deck-card { width: 180px; height: 280px; }
+            .deck-back { padding: 16px; }
+            .deck-back .card-title { font-size: 1rem; }
+            .btn { padding: 10px 20px; font-size: 0.9rem; }
+            .social-links a { padding: 6px 12px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Вступление -->
+    <div class="intro-text">
+        <h1>Честный Оракул <span class="highlight">состояния</span></h1>
+        <div class="subtitle">Инструмент для ясности и саморефлексии</div>
+        <p>
+            Меня зовут <strong>Ирина Андрунь</strong>, я трансформационный ментор для женщин 35+.
+            Я помогаю тем, кто устал тащить всё на себе. Возвращаем энергию, кайф и деньги через любимое дело.
+            Этот оракул — не магия, а честный разговор с тобой. Выбери сферу, вытяни карту и получи подсказку,
+            которая поможет тебе сделать шаг к себе настоящей.
+        </p>
+        <div class="master-sign">— твой Честный Мастер</div>
+    </div>
+
+    <!-- Шаг 1: выбор сферы -->
+    <div class="step active" id="step1">
+        <h3 style="font-family:'Libre Baskerville',serif; font-weight:400; margin-bottom:8px;">Что сегодня требует внимания?</h3>
+        <p style="color:#7a7a7a; font-size:0.9rem; margin-bottom:12px;">Выбери одну сферу, где нужна ясность</p>
+        <div class="sphere-grid">
+            <div class="sphere-btn" data-sphere="money">
+                <span class="icon">💰</span>
+                <span class="label">Деньги и доход</span>
+            </div>
+            <div class="sphere-btn" data-sphere="state">
+                <span class="icon">🔥</span>
+                <span class="label">Состояние и энергия</span>
+            </div>
+            <div class="sphere-btn" data-sphere="calling">
+                <span class="icon">🎯</span>
+                <span class="label">Дело и призвание</span>
+            </div>
+            <div class="sphere-btn" data-sphere="relations">
+                <span class="icon">🤝</span>
+                <span class="label">Отношения и поддержка</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Шаг 2: колода -->
+    <div class="step" id="step2">
+        <div style="text-align:center; margin-bottom:10px;">
+            <h3 style="font-family:'Libre Baskerville',serif; font-weight:400; font-size:1.3rem;">Твоя карта готова</h3>
+            <p style="color:#7a7a7a; font-size:0.9rem;">Коснись колоды, чтобы вытянуть</p>
+        </div>
+        <div class="deck-area">
+            <div class="deck-card" id="deckCard">
+                <div class="deck-inner" id="deckInner">
+                    <div class="deck-front">
+                        <div class="logo">Честный Оракул</div>
+                        <div class="divider"></div>
+                        <div class="sub">Карта состояния</div>
+                        <div class="tap-hint">✦ нажми, чтобы открыть ✦</div>
+                    </div>
+                    <div class="deck-back" id="cardBack"></div>
+                </div>
+            </div>
+        </div>
+        <div style="text-align:center; margin-top:8px;">
+            <button class="btn btn-restart" id="restartBtn">⟲ Выбрать другую сферу</button>
+        </div>
+    </div>
+
+    <!-- Блок действий после карты -->
+    <div id="actionArea" style="display:none;" class="action-area">
+        <div class="screenshot-hint">
+            📸 <span>Сделай скриншот</span> этой карты — она будет напоминать тебе о твоём шаге.
+        </div>
+        <div class="btn-group">
+            <a href="https://t.me/irina_andrun" target="_blank" class="btn btn-primary">Написать Ирине</a>
+            <a href="https://t.me/nastavnikirina" target="_blank" class="btn btn-secondary">Забрать в Telegram</a>
+        </div>
+        <div style="margin-top:14px; font-size:0.75rem; color:#b0a090;">
+            Карта дня от Честного Мастера • 
+        </div>
+    </div>
+
+    <!-- Блок социальных сетей (всегда виден) -->
+    <div class="social-block">
+        <h3>🌿 Мои социальные сети</h3>
+        <p style="color:#7a7a7a; font-size:0.9rem; margin-bottom:12px;">Присоединяйтесь, чтобы быть в ресурсе каждый день</p>
+        <div class="social-links">
+            <a href="https://vk.com/irina.andrun" target="_blank">
+                <span class="social-icon">📘</span> ВКонтакте
+            </a>
+            <a href="https://t.me/nastavnikirina" target="_blank">
+                <span class="social-icon">📱</span> Телеграм-канал
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Данные карт (16 шт.) – полностью сохранены
+        const cardsData = {
+            money: [
+                {
+                    title: 'Закрытый поток',
+                    diagnosis: 'Ты ставишь ценник, но не веришь в него. Честно? Ты делаешь всё, чтобы заработать, но в момент траты на себя у тебя сжимается желудок. Ты транслируешь миру: «Я дорогая», а внутри шепчешь: «А вдруг не потянут?». Это разрыв, который убивает поток.',
+                    question: 'Где в прошлом месяце ты пожалела деньги на своё удовольствие и купила фигню подешевле? Почему ты решила, что не достойна лучшего?',
+                    ritual: 'Зажги любую свечу на 15 минут. Положи рядом купюру любого номинала. Просто смотри на огонь и разреши себе принять эту купюру как благодарность от Вселенной за то, что ты уже сделала.'
+                },
+                {
+                    title: 'Цена страха',
+                    diagnosis: 'Твой доход упирается в потолок твоей смелости. Ты знаешь, сколько хочешь зарабатывать, но называешь сумму на 30% меньше — «чтобы не спугнуть». Так ты сама отрезаешь себе путь к изобилию. Деньги любят честность, а не скромность.',
+                    question: 'Если бы я точно знала, что моя цена — это моя ценность, какую бы цифру я поставила без страха?',
+                    ritual: 'Напиши на стикере свою идеальную месячную цифру дохода. Приклей на зеркало в ванной. Смотри на неё каждое утро и говори: «Это моя справедливая цена».'
+                },
+                {
+                    title: 'Красивый долг',
+                    diagnosis: 'Ты должна не миру, а себе. Ты привыкла отдавать — время, энергию, деньги на подарки другим. А себе — «потом». В твоей голове долг перед детьми, мужем, клиентами. Но есть один долг, который ты не отдаёшь уже годы, — долг перед собственной Императрицей.',
+                    question: 'Что я должна себе прямо сейчас, но откладываю из чувства вины?',
+                    ritual: 'Купи себе красивый цветок или свечу, которую давно хотела. Поставь на видное место. Это твой якорь: «Я начинаю отдавать долги себе».'
+                },
+                {
+                    title: 'Щедрость как ресурс',
+                    diagnosis: 'Парадокс: чем больше даёшь, тем больше приходит. Ты зажимаешь деньги, потому что боишься, что они закончатся. Но мир зеркален: твоя скупость создаёт дефицит, а щедрость — изобилие. Речь не про раздачу всем подряд, а про умение инвестировать в своё развитие и кайф.',
+                    question: 'На что я могу потратить 1000 рублей сегодня, чтобы это усилило моё состояние «я в потоке»?',
+                    ritual: 'Переведи любую сумму (даже 100 рублей) на благотворительность или купи кофе незнакомому человеку. Отследи ощущение: оно открывает канал.'
+                }
+            ],
+            state: [
+                {
+                    title: 'Пустая батарейка',
+                    diagnosis: 'Ты разряжаешься быстрее, чем заряжаешь. Ты берёшь на себя всё — контроль, заботу, принятие решений. При этом ты считаешь, что отдыхать — это лень. Твоя энергия утекает в песок, потому что ты не даёшь себе паузу без чувства вины.',
+                    question: 'Что я делаю «на автомате», что высасывает мои силы, но я продолжаю это из привычки?',
+                    ritual: 'Завтра выдели 20 минут, выключи телефон, завари чай и просто сиди в тишине. Никаких дел. Только ты и пар над кружкой.'
+                },
+                {
+                    title: 'Синдром хорошей девочки',
+                    diagnosis: 'Тебе не нужно быть удобной, чтобы быть ценной. Ты привыкла говорить «да», когда хочется «нет». Улыбаться, когда внутри буря. Ты боишься обидеть, нарушить границы, показаться эгоисткой. Но именно это делает тебя безликой и обесточенной.',
+                    question: 'Где я сегодня скажу «нет» кому-то, чтобы сказать «да» себе?',
+                    ritual: 'Выйди на улицу, глубоко вдохни и скажи вслух (можно шёпотом): «Я имею право быть неудобной». Почувствуй, как выпрямляются плечи.'
+                },
+                {
+                    title: 'Ожидание чуда',
+                    diagnosis: 'Ты ждёшь, что кто-то придёт и спасёт. Но спасатель — ты. Ты веришь, что деньги упадут с неба, мужчина оценит, клиенты сами найдут. Ты ждёшь внешнего импульса, вместо того чтобы создать его внутри. Твоя сила — не в пассивном ожидании, а в активном создании состояния.',
+                    question: 'Какой маленький шаг я могу сделать прямо сейчас, чтобы взять ответственность за своё состояние в свои руки?',
+                    ritual: 'Запиши 3 действия, которые ты откладываешь в надежде на «волшебный пендель». Выбери одно и сделай его сегодня. Без магии, просто действие.'
+                },
+                {
+                    title: 'Разрешение на кайф',
+                    diagnosis: 'Ты имеешь право на роскошь быть счастливой здесь и сейчас. Ты откладываешь радость до «когда станет легче», «когда придут деньги». Но состояние изобилия не терпит условий. Ты не заработаешь кайф в будущем, если не позволяешь его сейчас.',
+                    question: 'Что я могу сделать для себя сегодня, что принесёт мне чистое удовольствие без всякой пользы?',
+                    ritual: 'Устрой себе «Вечер Императрицы»: ванна, свечи, вкусный ужин, фильм. Без телефона. Просто будь в своём теле и удовольствии.'
+                }
+            ],
+            calling: [
+                {
+                    title: 'Маска эксперта',
+                    diagnosis: 'Ты боишься показать себя настоящую, поэтому клиенты не чувствуют твоей силы. Ты прячешь свои ошибки, неудачи и страх за красивыми текстами. Но настоящий мастер — это тот, кто честен со своим путём. Женщины покупают не идеальность, а ту, кто прошла через то же, что и они.',
+                    question: 'Какую свою «неидеальность» я могу показать сегодня, чтобы стать ближе к своей аудитории?',
+                    ritual: 'Напиши пост о своей первой неудаче и о том, что она тебя научила. Опубликуй без страха.'
+                },
+                {
+                    title: 'Страх масштаба',
+                    diagnosis: 'Ты выбираешь маленькие дела, чтобы не рисковать большим. Ты соглашаешься на мелкие заказы, хотя внутри чувствуешь, что готова на большее. Страх, что не справишься, что осудят, что не потянут, держит тебя в клетке. Но твоя душа просит масштаба.',
+                    question: 'Если бы я точно знала, что у меня всё получится, какое дело я бы начала прямо сейчас?',
+                    ritual: 'Напиши на листе «Мой большой шаг» и поставь рядом с компьютером. Каждый день смотри и представляй себя уже в этом масштабе.'
+                },
+                {
+                    title: 'Зависть к чужим успехам',
+                    diagnosis: 'Зависть — это не злость, а указатель твоего желания. Ты смотришь на коллег и чувствуешь раздражение. Но это не про них, это про тебя. Ты завидуешь тому, что сама себе не разрешаешь. Зависть — это компас, он показывает, куда тебе идти.',
+                    question: 'Чему именно я завидую в той женщине-эксперте? Что это говорит о моём истинном желании?',
+                    ritual: 'Напиши той коллеге, которой завидуешь, сообщение с искренним комплиментом. Это снимет напряжение и вернёт энергию тебе.'
+                },
+                {
+                    title: 'Призвание без денег',
+                    diagnosis: 'Любимое дело должно приносить не только радость, но и доход. Ты оправдываешь маленькие деньги тем, что «я же делаю это с душой». Но мастерство и забота — это не синонимы бедности. Ты имеешь право зарабатывать на своём даре, и это не делает тебя меркантильной.',
+                    question: 'Как я могу перестать обесценивать свой труд и начать назначать цену, которая отражает мою экспертность?',
+                    ritual: 'Подними цену на свой продукт на 20% уже сегодня. Напиши новую карточку товара с чувством собственного достоинства.'
+                }
+            ],
+            relations: [
+                {
+                    title: 'Тяну всё на себе',
+                    diagnosis: 'Ты думаешь, что быть сильной — это тащить одной. Но истинная сила — просить помощь. Ты привыкла справляться со всем сама. Ты — надёжный тыл для всех, но кто твой тыл? Ты боишься попросить, потому что это кажется слабостью. Но без опоры ты выгораешь, а не становишься сильнее.',
+                    question: 'У кого я могу попросить помощи сегодня, хотя бы в мелочи?',
+                    ritual: 'Напиши 5 человек, которые могут быть твоей опорой в разных сферах жизни. Выбери одного и попроси о конкретной поддержке.'
+                },
+                {
+                    title: 'Чужие ожидания',
+                    diagnosis: 'Ты живёшь чужую жизнь, потому что боишься разочаровать. Ты выбираешь не то, что хочешь, а то, что одобрят мама, муж, подруги. Ты строишь бизнес, который «правильный», а не тот, от которого горят глаза. Но твоя уникальность — в твоей правде, а не в чужом мнении.',
+                    question: 'Какое решение я приняла недавно под влиянием чужих ожиданий, и что я на самом деле хотела?',
+                    ritual: 'Напиши список «Моё vs Их». Вычеркни всё, что не твоё. И начни делать первый шаг в свою сторону.'
+                },
+                {
+                    title: 'Одиночество в успехе',
+                    diagnosis: 'Ты можешь быть успешной и при этом не быть одинокой. Ты боишься, что если станешь ещё сильнее, мужчины испугаются, подруги отвернутся. Ты подсознательно тормозишь свой рост ради сохранения отношений. Но настоящие связи выдерживают твой свет.',
+                    question: 'Кто из моего окружения поддерживает мой рост, а кто подсознательно тянет вниз?',
+                    ritual: 'Напиши благодарственное сообщение тем людям, которые искренне рады твоим победам. Ты увидишь, что их больше, чем ты думала.'
+                },
+                {
+                    title: 'Пустые слова о любви',
+                    diagnosis: 'Ты даёшь заботу, но не получаешь её в ответ. Ты привыкла быть «дающей»: выслушивать, поддерживать, помогать. Но при этом ты не умеешь принимать. Ты отталкиваешь помощь, обесцениваешь комплименты, не веришь в искренность. Но изобилие начинается с умения открыто принимать.',
+                    question: 'Что я могу принять от другого человека прямо сейчас без чувства долга?',
+                    ritual: 'В следующий раз, когда кто-то сделает тебе комплимент, просто скажи «спасибо» и улыбнись. Не объясняй, не отмахивайся. Прими это как подарок.'
+                }
+            ]
+        };
+
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const actionArea = document.getElementById('actionArea');
+        const deckCard = document.getElementById('deckCard');
+        const deckInner = document.getElementById('deckInner');
+        const cardBack = document.getElementById('cardBack');
+        const restartBtn = document.getElementById('restartBtn');
+
+        let currentSphere = null;
+        let cardFlipped = false;
+
+        document.querySelectorAll('.sphere-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentSphere = this.dataset.sphere;
+                step1.classList.remove('active');
+                step2.classList.add('active');
+                deckInner.classList.remove('flipped');
+                cardBack.innerHTML = '';
+                actionArea.style.display = 'none';
+                cardFlipped = false;
+            });
+        });
+
+        deckCard.addEventListener('click', function() {
+            if (!currentSphere || cardFlipped) return;
+            const sphereCards = cardsData[currentSphere];
+            if (!sphereCards) return;
+            const randomIndex = Math.floor(Math.random() * sphereCards.length);
+            const card = sphereCards[randomIndex];
+
+            cardBack.innerHTML = `
+                <div class="card-title">${card.title}</div>
+                <div class="card-diagnosis">${card.diagnosis}</div>
+                <div class="card-question">✦ ${card.question}</div>
+                <div class="card-ritual"><strong>Маленький ритуал:</strong> ${card.ritual}</div>
+                <div class="card-footer">Честный Мастер • @irina_andrun</div>
+            `;
+
+            deckInner.classList.add('flipped');
+            cardFlipped = true;
+            actionArea.style.display = 'block';
+            deckCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        restartBtn.addEventListener('click', function() {
+            step2.classList.remove('active');
+            step1.classList.add('active');
+            deckInner.classList.remove('flipped');
+            cardBack.innerHTML = '';
+            actionArea.style.display = 'none';
+            cardFlipped = false;
+            currentSphere = null;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Шаг 1 активен по умолчанию
+        step1.classList.add('active');
+    })();
+</script>
+</body>
+</html>
